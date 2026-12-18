@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ATom Screen — free screen recorder</title>
+<meta name="description" content="Record your screen with mic and webcam bubble, right in the browser. Nothing uploads, no watermarks. Free.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230a0b0e'/%3E%3Ctext x='16' y='22' font-family='monospace' font-size='12' fill='%23e6b450' text-anchor='middle'%3ESC%3C/text%3E%3C/svg%3E">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0a0b0e;--panel:rgba(255,255,255,.03);--panel2:rgba(255,255,255,.06);--line:rgba(255,255,255,.09);--line2:rgba(230,180,80,.35);--tx:#ece9e2;--mut:#9b968b;--dim:#6d6960;--ac:#e6b450;--acs:rgba(230,180,80,.12)}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:var(--bg);color:var(--tx);font-family:'Space Grotesk',sans-serif;-webkit-font-smoothing:antialiased;min-height:100vh;line-height:1.5}
+.wrap{max-width:900px;margin:0 auto;padding:0 20px}
+nav{display:flex;justify-content:space-between;align-items:center;padding:16px 0;border-bottom:1px solid var(--line)}
+.tile{width:38px;height:38px;border-radius:10px;display:grid;place-items:center;background:var(--acs);border:1px solid rgba(230,180,80,.25);color:var(--ac);font-family:'JetBrains Mono',monospace;font-size:13px}
+.brand{display:flex;gap:10px;align-items:center;font-weight:600}
+.brand small{display:block;color:var(--dim);font-size:10.5px;font-weight:400}
+a{color:inherit;text-decoration:none}
+.hero{padding:44px 0 20px}
+.kick{color:var(--ac);font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:1.6px;text-transform:uppercase}
+h1{font-size:clamp(28px,5vw,42px);letter-spacing:-.02em;margin:10px 0 8px;line-height:1.08}
+.lead{color:var(--mut);max-width:620px;font-size:15px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:22px;margin-top:20px}
+.check{display:flex;gap:10px;align-items:center;font-size:14px;color:var(--mut);padding:9px 0}
+.check input{width:auto;accent-color:#e6b450}
+select{background:var(--panel2);border:1px solid var(--line);border-radius:10px;color:var(--tx);padding:10px 13px;font:inherit;font-size:14px;outline:none}
+label{font-size:11.5px;color:var(--dim);letter-spacing:.3px}
+.btn{display:inline-flex;align-items:center;gap:8px;background:var(--ac);color:#161206;border:none;border-radius:11px;padding:13px 26px;font:inherit;font-weight:600;font-size:14.5px;cursor:pointer}
+.btn.ghost{background:var(--panel2);color:var(--tx);border:1px solid var(--line)}
+.btn.stop{background:#e5534b;color:#fff}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.stage{margin-top:18px;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#000;position:relative}
+.stage canvas,.stage video{display:block;width:100%}
+.badge{position:absolute;top:10px;left:10px;background:rgba(0,0,0,.55);border:1px solid var(--line);color:var(--ac);font-family:'JetBrains Mono',monospace;font-size:12px;border-radius:8px;padding:5px 10px;display:none}
+.badge.on{display:block}
+.meta{color:var(--dim);font-size:12.5px;margin-top:10px}
+footer{border-top:1px solid var(--line);margin-top:48px;padding:20px 0;color:var(--dim);font-size:12px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
+footer a:hover{color:var(--ac)}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(16px);background:var(--ac);color:#161206;padding:10px 18px;border-radius:10px;font-size:13px;font-weight:600;opacity:0;transition:.25s;pointer-events:none;z-index:9}
+.toast.on{opacity:1;transform:translateX(-50%)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav>
+  <a class="brand" href="/"><span class="tile">SC</span><span>ATom Screen<small>powered by profitai.in</small></span></a>
+  <span style="color:var(--dim);font-size:11px;font-family:'JetBrains Mono',monospace">free · no signup</span>
+</nav>
+<div class="hero">
+  <span class="kick">screen recording</span>
+  <h1>Record the screen.<br>Keep the voice.</h1>
+  <p class="lead">Screen capture with your mic and an optional webcam bubble. Composited locally, downloaded as WebM. Nothing uploads, no watermarks.</p>
+</div>
+<div class="panel">
+  <div class="row">
+    <div><label>Capture size</label><br><select id="qual"><option value="720">1280 × 720</option><option value="1080" selected>1920 × 1080</option><option value="1440">2560 × 1440</option></select></div>
+  </div>
+  <div style="margin-top:14px">
+    <div class="check"><input type="checkbox" id="mic" checked><span>Include microphone</span></div>
+    <div class="check"><input type="checkbox" id="cam"><span>Include webcam bubble (bottom-right)</span></div>
+  </div>
+  <div class="row" style="margin-top:18px">
+    <button class="btn" id="start">Start recording</button>
+    <button class="btn stop" id="stop" disabled>Stop</button>
+  </div>
+  <p class="meta" id="meta">Your browser shows its own picker: choose a tab, a window, or the whole screen. The tab share plays its own audio too.</p>
+</div>
+<div class="stage" id="stage" hidden>
+  <canvas id="cv"></canvas>
+  <div class="badge" id="timer">REC 00:00</div>
+</div>
+<div class="panel" id="done" hidden>
+  <span class="kick">recording ready</span>
+  <video id="pv" controls style="width:100%;border-radius:10px;margin-top:10px;background:#000"></video>
+  <div class="row" style="margin-top:12px">
+    <a class="btn" id="dl" download="atom-screen.webm">Download WebM</a>
+    <span class="meta" id="size"></span>
+  </div>
+</div>
+<footer>
+  <span>© 2026 <a href="https://profitai.in" target="_blank" rel="noopener">profitai.in</a></span>
+  <span>works in Chrome, Edge and other Chromium browsers</span>
+</footer>
+</div>
+<div class="toast" id="toast">Saved</div>
+<script>
+var $=function(i){return document.getElementById(i)};
+var rec=null,chunks=[],raf=0,t0=0,tick=0,stream=null;
+function toast(m){var t=$('toast');t.textContent=m;t.classList.add('on');setTimeout(function(){t.classList.remove('on')},1600)}
+function fmt(s){var m=Math.floor(s/60),r=Math.floor(s%60);return (m<10?'0':'')+m+':'+(r<10?'0':'')+r}
+$('start').addEventListener('click',async function(){
+  try{
+    var q=+$('qual').value;
+    var scr=await navigator.mediaDevices.getDisplayMedia({video:{frameRate:30,width:{ideal:q*16/9*9/16*2}},audio:true});
+    var tracks=scr.getVideoTracks().concat(scr.getAudioTracks()||[]);
+    var wantMic=$('mic').checked,wantCam=$('cam').checked,aud=[],camV=null;
+    if(wantMic){try{var mi=await navigator.mediaDevices.getUserMedia({audio:true});aud.push(mi.getAudioTracks()[0])}catch(e){toast('Mic blocked, recording without it')}}
+    if(wantCam){try{var cm=await navigator.mediaDevices.getUserMedia({video:{width:640}});camV=cm.getVideoTracks()[0]}catch(e){toast('Camera blocked, no bubble')}}
+    var sv=document.createElement('video');sv.srcObject=scr;sv.muted=true;sv.playsInline=true;await sv.play();
+    var cv=$('cv');var W=q*16/9,H=q;cv.width=W;cv.height=H;var ctx=cv.getContext('2d');
+    var cam=null;
+    if(camV){cam=document.createElement('video');cam.srcObject=new MediaStream([camV]);cam.muted=true;cam.playsInline=true;await cam.play()}
+    var ac=new (window.AudioContext||window.webkitAudioContext)();var dest=ac.createMediaStreamDestination();
+    if(scr.getAudioTracks().length){ac.createMediaStreamSource(new MediaStream(scr.getAudioTracks())).connect(dest)}
+    if(aud.length){ac.createMediaStreamSource(new MediaStream(aud)).connect(dest)}
+    var cs=cv.captureStream(30);
+    dest.stream.getAudioTracks().forEach(function(t){cs.addTrack(t)});
+    var mime=['video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'].find(function(m){return window.MediaRecorder&&MediaRecorder.isTypeSupported(m)})||'';
+    chunks=[];rec=new MediaRecorder(cs,mime?{mimeType:mime,videoBitsPerSecond:6000000}:{});
+    rec.ondataavailable=function(e){if(e.data&&e.data.size)chunks.push(e.data)};
+    rec.onstop=function(){finish()};
+    scr.getVideoTracks()[0].addEventListener('ended',function(){stop()});
+    rec.start(1000);t0=Date.now();
+    $('stage').hidden=false;$('done').hidden=true;$('start').disabled=true;$('stop').disabled=false;$('timer').classList.add('on');
+    var draw=function(){
+      if(!rec)return;
+      var iw=sv.videoWidth,ih=sv.videoHeight;if(!iw){requestAnimationFrame(draw);return}
+      var s=Math.min(W/iw,H/ih),dw=iw*s,dh=ih*s;
+      ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);ctx.drawImage(sv,(W-dw)/2,(H-dh)/2,dw,dh);
+      if(cam&&cam.videoWidth){var bw=Math.round(H*.22),bh=Math.round(bw*cam.videoHeight/cam.videoWidth);round(ctx,W-bw-24,H-bh-24,bw,bh,14);ctx.save();ctx.clip();ctx.drawImage(cam,W-bw-24,H-bh-24,bw,bh);ctx.restore();ctx.strokeStyle='#e6b450';ctx.lineWidth=4;round(ctx,W-bw-24,H-bh-24,bw,bh,14);ctx.stroke()}
+      $('timer').textContent='REC '+fmt((Date.now()-t0)/1000);
+      requestAnimationFrame(draw);};
+    draw();
+    stream={scr:scr,aud:aud,camV:camV};
+  }catch(e){
+    if(e&&e.name==='NotAllowedError')toast('Screen share was cancelled');else toast('Could not start: '+(e&&e.message||'unknown'));
+  }
+});
+function round(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
+function stop(){if(rec&&rec.state!=='inactive'){rec.stop()}}
+$('stop').addEventListener('click',stop);
+function finish(){
+  cancelAnimationFrame(raf);rec=null;
+  if(stream){try{stream.scr.getTracks().forEach(function(t){t.stop()});stream.aud.forEach(function(t){t.stop()});if(stream.camV)stream.camV.stop()}catch(e){}stream=null}
+  var blob=new Blob(chunks,{type:'video/webm'});chunks=[];
+  var url=URL.createObjectURL(blob);
+  $('pv').src=url;$('dl').href=url;$('dl').download='atom-screen-'+Date.now()+'.webm';
+  $('size').textContent=(blob.size/1048576).toFixed(1)+' MB · '+fmt((Date.now()-t0)/1000);
+  $('stage').hidden=true;$('done').hidden=false;$('timer').classList.remove('on');$('start').disabled=false;$('stop').disabled=true;
+}
+</script>
+</body>
+</html>
